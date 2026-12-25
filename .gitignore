@@ -1,0 +1,7 @@
+/target
+*.xlsx
+node_modules
+/web/dist
+/web/src/engine
+*.tsbuildinfo
+.DS_Store
