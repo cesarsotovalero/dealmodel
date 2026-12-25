@@ -100,7 +100,7 @@ multiple here. Other models split it in another way.
 | Interest | The last of the eight steps | Rate × average of opening and closing debt |
 | Gain | Sum of its five parts | Equity at the exit less equity paid in |
 
-They allow a difference of a millionth of total assets.
+They allow a difference of a millionth of the price plus the revenue of the year.
 
 ## Found with a pencil
 

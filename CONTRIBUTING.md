@@ -39,5 +39,6 @@ npm run lint && npm test && npm run build
 - No circular references, and no typed-in numbers in a calculated cell.
 - Every change of the model also changes the second implementation in `tests/model.rs`. Write that one from the
   description in `docs/model.md`, without looking at the first.
-- Amounts are floating point numbers, because Excel uses the same ones. Checks allow a millionth of total assets.
+- Amounts are floating point numbers, because Excel uses the same ones. Checks allow a tiny difference
+  from rounding.
 - Made-up companies or public data only.

@@ -1,6 +1,6 @@
 mod common;
 
-use common::deals;
+use common::{deals, extreme_deals};
 use dealmodel::{
     EXAMPLE,
     deal::{Company, Deal, Kind},
@@ -139,6 +139,13 @@ proptest! {
         // Near a total loss the yearly return is steep, so there the equity is compared instead.
         let back = |irr: f64| (irr + 1.0).powi(deal.terms.exit_year as i32) * other.equity;
         prop_assert!(near(back(v.of(m.lines.irr)), back(other.irr)));
+    }
+
+    #[test]
+    fn extreme_deals_add_up_too(deal in extreme_deals()) {
+        prop_assume!(deal.check().is_ok());
+        let m = model(&deal);
+        prop_assert_eq!(m.values.of(m.lines.model_ok), 1.0, "{:?}", deal);
     }
 
     #[test]

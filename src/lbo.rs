@@ -13,7 +13,8 @@ use crate::{
 /// highest rate allowed is 25% and half of it applies to a change in the average debt.
 const PASSES: usize = 8;
 
-/// Differences up to this share of total assets are rounding, about 1 krona per million.
+/// Differences up to this share of the price and the revenue of the year are rounding. Total assets
+/// would not do, because they can pass zero.
 const TOLERANCE: f64 = 1e-6;
 
 struct Debt {
@@ -481,7 +482,7 @@ pub fn model(deal: &Deal) -> Model {
     let ok = g.series::<Ratio>("All differences are zero", Check);
     for y in 0..=n {
         g.set(balance, y, assets.at(y) - claims.at(y));
-        g.set(allowed, y, assets.at(y).abs() * TOLERANCE);
+        g.set(allowed, y, (revenue.at(y) + price) * TOLERANCE);
         let mut differences = vec![balance.at(y)];
         if y > 0 {
             let kept = after_interest.at(y)

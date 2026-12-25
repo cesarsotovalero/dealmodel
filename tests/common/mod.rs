@@ -64,3 +64,31 @@ prop_compose! {
         }
     }
 }
+
+prop_compose! {
+    /// Deals at the far ends of what the input checks allow, sensible or not.
+    pub fn extreme_deals()(
+        deal in deals(),
+        plan in vec((-0.9..=5.0, 0.001..=1.0), 1..=10),
+        (depreciation, capex) in (0.0..=1.0, 0.0..=1.0),
+        (entry_multiple, exit_multiple) in (0.1..=100.0, 0.0..=100.0),
+        tax in 0.0..=0.9,
+        turns in 0.0..=60.0,
+        unit in prop_oneof![Just(1e-3), Just(1.0), Just(1e6)],
+    ) -> Deal {
+        let mut deal = deal.with(entry_multiple, turns);
+        (deal.plan.growth, deal.plan.ebitda_margin) = plan.into_iter().unzip();
+        (deal.plan.depreciation, deal.plan.capex) = (depreciation, capex);
+        deal.terms.exit_multiple = exit_multiple;
+        deal.terms.exit_year = deal.terms.exit_year.min(deal.years());
+        deal.tax.rate = tax;
+        let c = &mut deal.company;
+        for amount in [
+            &mut c.revenue, &mut c.ebitda, &mut c.cash, &mut c.receivables, &mut c.inventories, &mut c.fixed_assets,
+            &mut c.payables, &mut c.debt, &mut deal.terms.minimum_cash, &mut deal.revolver.limit,
+        ] {
+            *amount *= unit;
+        }
+        deal
+    }
+}
