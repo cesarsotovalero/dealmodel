@@ -1,0 +1,46 @@
+[package]
+name = "dealmodel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Buyout (LBO) models as tested code, with export to Excel"
+license = "MIT"
+repository = "https://github.com/cesarsotovalero/dealmodel"
+readme = "README.md"
+keywords = ["lbo", "finance", "private-equity", "excel", "wasm"]
+categories = ["finance", "command-line-utilities", "wasm"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = "1"
+rust_xlsxwriter = "0.107.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4", features = ["derive"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rust_xlsxwriter = { version = "0.107.0", features = ["wasm"] }
+wasm-bindgen = "0.2.130" # the wasm-bindgen program must have the version in Cargo.lock
+
+[dev-dependencies]
+calamine = "0.41.0"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+tempfile = "3"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+strip = false # wasm-bindgen reads the names

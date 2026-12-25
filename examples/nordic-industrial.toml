@@ -1,0 +1,65 @@
+# A made-up industrial company. Amounts are in millions of kronor, and 0.06 is 6%.
+name = "Nordic industrial company"
+currency = "SEK million"
+closing_year = 2026
+
+# The last twelve months, and the balance sheet on the day of the closing.
+[company]
+revenue = 2400.0
+ebitda = 360.0
+cash = 120.0
+receivables = 330.0
+inventories = 300.0
+fixed_assets = 900.0
+payables = 260.0
+debt = 500.0
+
+# One number for each year after the closing. The others are shares of revenue.
+[plan]
+growth = [0.06, 0.06, 0.05, 0.05, 0.05, 0.04, 0.04]
+ebitda_margin = [0.152, 0.156, 0.160, 0.163, 0.165, 0.165, 0.165]
+depreciation = 0.035
+capex = 0.035
+
+[terms]
+entry_multiple = 9.5         # enterprise value / EBITDA
+exit_multiple = 9.5
+exit_year = 5                # years after the closing
+deal_costs = 0.02            # share of the enterprise value
+financing_costs = 0.025      # share of the debt raised
+financing_costs_years = 7
+minimum_cash = 100.0
+sweep = 1.0                  # share of the cash left over that repays loans early
+
+# Sweden: 20.6% corporate tax, and interest is deductible up to 30% of EBITDA.
+[tax]
+rate = 0.206
+interest_cap = 0.30
+
+# Unused at the closing. Pays for any shortfall of cash.
+[revolver]
+limit = 250.0
+rate = 0.06
+
+# kind = "loan": interest in cash, yearly repayments and the cash sweep, in this order.
+# kind = "bond": interest in cash, repaid at the exit.
+# kind = "pik":  interest is added to the debt, repaid at the exit.
+[[debt]]
+name = "Term loan A"
+kind = "loan"
+turns = 1.5                  # multiple of EBITDA
+rate = 0.06
+repay = 0.10                 # share of the original loan each year
+
+[[debt]]
+name = "Term loan B"
+kind = "loan"
+turns = 2.5
+rate = 0.07
+repay = 0.01
+
+[[debt]]
+name = "PIK notes"
+kind = "pik"
+turns = 0.5
+rate = 0.11
