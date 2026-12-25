@@ -1,0 +1,25 @@
+name: Page
+description: Builds the engine for the browser, and checks and builds the web page into web/dist
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: web/.nvmrc
+        cache: npm
+        cache-dependency-path: web/package-lock.json
+    - id: bindgen
+      shell: bash
+      run: echo "version=$(cargo pkgid wasm-bindgen | cut -d@ -f2)" >> "$GITHUB_OUTPUT"
+    - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+      with:
+        tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+    - shell: bash
+      working-directory: web
+      run: |
+        npm ci
+        npm run engine
+        npm run lint
+        npm test
+        npm run build
